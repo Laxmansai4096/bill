@@ -55,6 +55,7 @@ class StatedTotal:
     amount: Optional[float]
     currency: str
     page: str
+    total_type: str = "Other"
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -85,6 +86,17 @@ class LedgerReconciliation:
 
 
 @dataclass
+class SummaryTreeNode:
+    id: str
+    title: str
+    parent_id: Optional[str]
+    page_label: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
 class AnalysisResult:
     filename: str
     pages: List[PageBlock]
@@ -95,6 +107,8 @@ class AnalysisResult:
     category_rows: List[LedgerCategoryRow]
     reconciliations: List[LedgerReconciliation]
     warnings: List[str] = field(default_factory=list)
+    summary_tree: List[SummaryTreeNode] = field(default_factory=list)
+    page_embeddings: Dict[str, List[float]] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -107,6 +121,8 @@ class AnalysisResult:
             "category_rows": [c.to_dict() for c in self.category_rows],
             "reconciliations": [r.to_dict() for r in self.reconciliations],
             "warnings": self.warnings,
+            "summary_tree": [t.to_dict() for t in self.summary_tree],
+            "page_embeddings": self.page_embeddings,
         }
 
 
@@ -115,6 +131,9 @@ def analysis_result_from_dict(d: Dict[str, Any]) -> "AnalysisResult":
     not plain dicts) from the JSON produced by `AnalysisResult.to_dict()`.
     Used to load a previously analyzed document back out of storage
     without re-running any LLM calls."""
+    summary_tree_raw = d.get("summary_tree", [])
+    summary_tree = [SummaryTreeNode(**t) for t in summary_tree_raw] if summary_tree_raw else []
+
     return AnalysisResult(
         filename=d.get("filename", ""),
         pages=[PageBlock(**p) for p in d.get("pages", [])],
@@ -125,4 +144,6 @@ def analysis_result_from_dict(d: Dict[str, Any]) -> "AnalysisResult":
         category_rows=[LedgerCategoryRow(**c) for c in d.get("category_rows", [])],
         reconciliations=[LedgerReconciliation(**r) for r in d.get("reconciliations", [])],
         warnings=d.get("warnings", []),
+        summary_tree=summary_tree,
+        page_embeddings=d.get("page_embeddings", {}),
     )

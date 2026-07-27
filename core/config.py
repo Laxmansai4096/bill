@@ -8,7 +8,7 @@ def get_api_key() -> Optional[str]:
 
 
 def get_model_name() -> str:
-    return os.getenv("CHAT_MODEL", "gpt-4o-mini")
+    return os.getenv("CHAT_MODEL", "gpt-5-mini")
 
 
 def get_ocr_dpi() -> int:

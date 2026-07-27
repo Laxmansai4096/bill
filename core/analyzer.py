@@ -15,6 +15,7 @@ from core.extraction import extract_document
 from core.llm_engine import (
     get_client, get_chat_model, build_batches, extract_from_batch,
     merge_batch_results, consolidate_executive_summary, build_ledger,
+    generate_summary_tree,
 )
 from core.models import AnalysisResult
 from core.config import validate_env, get_ocr_dpi, get_ocr_retries
@@ -59,18 +60,36 @@ def perform_ocr_on_pdf_page(pdf_path: str, page_num: int, client, model) -> str:
         "Do not add any preamble, greeting, markdown code fences, or explanation. Return ONLY the transcribed text."
     )
 
+    from langchain_openai import ChatOpenAI
+    from langchain_core.messages import SystemMessage, HumanMessage
+
+    api_key = os.getenv("AZURE_OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY")
+    base_url = os.getenv("AZURE_OPENAI_BASE_URL") or os.getenv("OPENAI_BASE_URL")
+
+    kwargs = {
+        "api_key": api_key,
+        "model": model,
+        "temperature": 0.0,
+    }
+    if base_url:
+        kwargs["base_url"] = base_url
+    ocr_llm = ChatOpenAI(**kwargs)
+
     last_err = None
     for attempt in range(1, retries + 1):
         try:
             logger.debug("OCR attempt %d for %s page %d", attempt, pdf_path, page_num)
-            response = client.chat.completions.create(
-                model=model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": [{"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64_image}"}}]},
-                ],
-            )
-            text = (response.choices[0].message.content or "").strip()
+            messages = [
+                SystemMessage(content=system_prompt),
+                HumanMessage(content=[
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/png;base64,{b64_image}"}
+                    }
+                ])
+            ]
+            response = ocr_llm.invoke(messages)
+            text = (response.content or "").strip()
             if text:
                 return text
             last_err = RuntimeError("OCR returned empty transcription")
@@ -145,6 +164,22 @@ def analyze_document(
             warnings=warnings,
         )
 
+    # Start page embedding generation in a background thread to run concurrently with batch extraction
+    import threading
+    embedding_container = {}
+    def run_embeddings_bg():
+        try:
+            from core.llm_engine import get_embeddings_client
+            emb_client = get_embeddings_client()
+            texts = [p.text for p in pages]
+            embeddings = emb_client.embed_documents(texts)
+            embedding_container["page_embeddings"] = {pages[idx].label: embeddings[idx] for idx in range(len(pages))}
+        except Exception as e:
+            logger.warning(f"Failed to generate page embeddings in background: {e}")
+
+    emb_thread = threading.Thread(target=run_embeddings_bg, daemon=True)
+    emb_thread.start()
+
     batch_results = [None] * len(batches)
     total_batches = len(batches)
     completed_batches = 0
@@ -175,8 +210,16 @@ def analyze_document(
     report(0.87, "Writing executive summary...")
     executive_summary = consolidate_executive_summary(client, model, summary_points)
 
+    report(0.91, "Generating pictorial tree summary...")
+    summary_tree = generate_summary_tree(client, model, summary_points)
+
     report(0.95, "Building ledger and reconciling totals...")
     category_rows, reconciliations = build_ledger(billing_items, stated_totals)
+
+    report(0.98, "Generating semantic page embeddings...")
+    # Join background thread, blocking for up to 10.0 seconds (usually completes long before batch extraction ends)
+    emb_thread.join(timeout=10.0)
+    page_embeddings = embedding_container.get("page_embeddings", {})
 
     report(1.0, "Done.")
 
@@ -190,4 +233,6 @@ def analyze_document(
         category_rows=category_rows,
         reconciliations=reconciliations,
         warnings=warnings,
+        summary_tree=summary_tree,
+        page_embeddings=page_embeddings,
     )

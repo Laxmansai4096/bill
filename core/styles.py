@@ -15,11 +15,11 @@ CUSTOM_CSS = """
     .app-header {
         padding: 1.3rem 1.5rem;
         border-radius: 14px;
-        background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+        background: linear-gradient(135deg, #0b132b 0%, #1c2541 50%, #3a506b 100%);
         color: #ffffff;
         margin-bottom: 1.2rem;
-        border: 1px solid rgba(37, 99, 235, 0.15);
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(58, 80, 107, 0.2);
+        box-shadow: 0 10px 25px rgba(11, 19, 43, 0.12);
     }
     .app-header h1 {
         font-size: 1.6rem;
@@ -91,8 +91,8 @@ CUSTOM_CSS = """
         border-radius: 999px;
         font-size: 0.72rem;
         font-weight: 700;
-        background: rgba(79, 70, 229, 0.08);
-        color: #4f46e5;
+        background: rgba(58, 80, 107, 0.08);
+        color: #3a506b;
         margin-right: 8px;
         letter-spacing: 0.01em;
     }
@@ -117,7 +117,7 @@ CUSTOM_CSS = """
         min-height: 0 !important;
         margin: 0px !important;
         background: #ffffff !important;
-        color: #4f46e5 !important;
+        color: #1c2541 !important;
         border: 1px solid #e2e8f0 !important;
     }
     .page-link-btn button:hover {
@@ -224,9 +224,9 @@ CUSTOM_CSS = """
         border-radius: 999px;
         font-size: 0.72rem;
         font-weight: 600;
-        background: rgba(79, 70, 229, 0.08);
-        color: #4f46e5;
-        border: 1px solid rgba(79, 70, 229, 0.25);
+        background: rgba(58, 80, 107, 0.08);
+        color: #1c2541;
+        border: 1px solid rgba(58, 80, 107, 0.25);
         text-decoration: none;
         margin-left: 6px;
         cursor: pointer;
@@ -234,11 +234,11 @@ CUSTOM_CSS = """
         vertical-align: middle;
     }
     .page-pill:hover {
-        background: rgba(79, 70, 229, 0.16);
-        color: #4338ca;
-        border-color: rgba(79, 70, 229, 0.5);
+        background: rgba(58, 80, 107, 0.16);
+        color: #0b132b;
+        border-color: rgba(58, 80, 107, 0.5);
         text-decoration: none;
-        box-shadow: 0 0 6px rgba(79, 70, 229, 0.15);
+        box-shadow: 0 0 6px rgba(58, 80, 107, 0.15);
     }
 
     /* Add distinct borders and shadows to all DataFrames */
@@ -259,5 +259,57 @@ CUSTOM_CSS = """
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03) !important;
         margin-bottom: 1.2rem !important;
     }
+
+    /* Tree map container and layout */
+    .tree-map-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.25rem;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.02);
+        margin-bottom: 1.2rem;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    /* Chat references list styling */
+    .chat-references {
+        margin-top: 0.6rem;
+        padding-top: 0.5rem;
+        border-top: 1px dashed #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        align-items: center;
+    }
+    .chat-ref-label {
+        font-size: 0.78rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-right: 4px;
+    }
+
+    /* Chatbot active status filler badge */
+    @keyframes status-pulse {
+        0% { opacity: 0.6; transform: scale(0.99); }
+        50% { opacity: 1.0; transform: scale(1.0); }
+        100% { opacity: 0.6; transform: scale(0.99); }
+    }
+    .chat-status-filler {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.85rem;
+        background: #edf2f7;
+        border: 1px solid #cbd5e1;
+        border-radius: 20px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.6rem;
+        animation: status-pulse 1.6s infinite ease-in-out;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
 </style>
 """
+

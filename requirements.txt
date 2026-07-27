@@ -8,3 +8,6 @@ openpyxl>=3.1
 docx2pdf>=0.1.8
 pywin32>=306; sys_platform == "win32"
 pymupdf>=1.24.0
+langchain>=0.2.0
+langchain-openai>=0.1.0
+-e ../localtrace-0.1.0[openai,langchain]

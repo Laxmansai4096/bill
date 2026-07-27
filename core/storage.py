@@ -183,3 +183,19 @@ def delete_record(record_id: str):
                     os.remove(path)
                 except OSError:
                     pass
+
+
+def clear_analysis_cache(record_id: str):
+    path = os.path.join(ANALYSIS_DIR, f"{record_id}.json")
+    if os.path.exists(path):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    records = _load_library_raw()
+    for r in records:
+        if r["id"] == record_id:
+            r["analyzed"] = False
+            if "analyzed_at" in r:
+                del r["analyzed_at"]
+    _save_library_raw(records)

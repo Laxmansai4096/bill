@@ -18,3 +18,9 @@ storage/
 # System files
 .DS_Store
 Thumbs.db
+
+# Diagnostic logs & scratch files
+localtrace_logs/
+dymmy.txt
+packages.txt
+rag.txt
